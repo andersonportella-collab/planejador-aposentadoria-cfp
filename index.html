@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Anderson Gonçalves Portella">
+  <meta name="description" content="Simulador educacional de aposentadoria em reais de hoje.">
   <title>Planejador Financeiro | Aposentadoria e Investimentos</title>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,6 +91,15 @@
       box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
     }
 
+    .only-print { display: none; }
+    :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    @media (pointer: coarse) {
+      /* 16px evita o zoom automático do iOS ao tocar no campo */
+      input[type="number"] { font-size: 16px !important; }
+      input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
+      input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+    }
+
     /* Print optimization for clean PDF export */
     @media print {
       [hidden] { display: none !important; }
@@ -96,9 +107,14 @@
         background: #ffffff !important;
         font-size: 11px !important;
       }
-      .no-print {
+      .no-print, #manual {
         display: none !important;
       }
+      .only-print:not([hidden]) { display: block !important; }
+      canvas { max-width: 100% !important; }
+      .tabela-wrap { overflow: visible !important; }
+      .tabela-wrap table { font-size: 8px !important; }
+      .tabela-wrap th, .tabela-wrap td { padding: 3px 4px !important; }
       .print-full {
         width: 100% !important;
         max-width: 100% !important;
@@ -142,8 +158,13 @@
           <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
             Simulador determinístico em reais constantes. Compare patrimônio, necessidades de renda, hipóteses de retirada e cenários de longevidade.
           </p>
+          <p class="text-xs text-slate-300">Desenvolvido por <strong class="text-white">Anderson Gonçalves Portella</strong></p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+          <button id="btnManual" type="button" aria-controls="manual" aria-expanded="false"
+            class="btn-manual inline-flex items-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 border border-blue-500 text-sm font-medium text-white transition shadow-sm cursor-pointer">
+            Manual de uso
+          </button>
           <button id="btnPrint" type="button" onclick="window.print()"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-medium text-white transition shadow-sm cursor-pointer">
             <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -151,13 +172,98 @@
             </svg>
             Imprimir / Salvar PDF
           </button>
+          <a href="mailto:andersonportella@id.uff.br?subject=Suporte%20-%20Planejador%20Financeiro"
+            class="inline-flex items-center px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-medium text-white transition shadow-sm">
+            Suporte
+          </a>
         </div>
       </div>
     </div>
   </header>
 
+  <!-- Manual de uso -->
+  <section id="manual" class="bg-white border-b border-slate-200" aria-labelledby="manualTitulo" tabindex="-1" hidden>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 text-sm text-slate-700 leading-relaxed">
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="manualTitulo" class="text-lg font-bold text-slate-900">Manual de uso</h2>
+        <button type="button" class="btn-manual no-print px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Fechar manual</button>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900">1. Para que serve</h3>
+        <p>A ferramenta estima se o patrimônio que você terá na idade em que pretende parar de trabalhar cobre o padrão de vida desejado. Ela compara premissas. Não prevê o futuro, não recomenda investimentos e não substitui um planejador financeiro, um contador ou o INSS.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900">2. Antes de começar, tenha em mãos</h3>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Total investido hoje. Não inclua a casa onde mora nem a reserva de emergência.</li>
+          <li>Quanto você investe por ano, depois de pagar as contas e as dívidas.</li>
+          <li>Quanto pretende gastar por ano na aposentadoria, com o plano de saúde incluído.</li>
+          <li>Estimativa do seu benefício, obtida no simulador do Meu INSS.</li>
+          <li>Outras rendas permanentes, como previdência complementar vitalícia e aluguéis, sem impostos e custos.</li>
+          <li>Valor anual e prazo restante das dívidas.</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900">3. Passo a passo</h3>
+        <ol class="list-decimal pl-5 space-y-1">
+          <li>Escolha <strong>Individual</strong> ou <strong>Casal</strong>. No modo Casal, some patrimônio, gastos e aportes das duas pessoas.</li>
+          <li>Preencha idade atual, idade alvo e gasto anual. Sem eles, os resultados não aparecem. Para conhecer a ferramenta, carregue um exemplo e depois use <strong>Zerar campos</strong>.</li>
+          <li>Preencha os demais campos em <strong>reais de hoje</strong>. Não some inflação futura.</li>
+          <li>Confira se cada valor é <strong>anual</strong> ou <strong>mensal</strong>. INSS e outras rendas são mensais. Abaixo dos demais valores aparece o equivalente por mês.</li>
+          <li>Escolha a régua (3%, 4% ou 5%). Quanto menor a taxa, maior o capital exigido.</li>
+          <li>Leia <strong>O que fazer com este resultado</strong> e o <strong>Diagnóstico</strong>.</li>
+          <li>Teste o cenário ruim: régua de 3%, retorno menor e o botão <strong>Testar sem INSS</strong>.</li>
+          <li>Use <strong>Imprimir / Salvar PDF</strong> para guardar o resultado. O relatório inclui as premissas usadas.</li>
+        </ol>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900">4. O que significa cada termo</h3>
+        <dl class="space-y-2">
+          <div><dt class="font-semibold text-slate-900">Régua (3%, 4%, 5%)</dt><dd>Parcela do patrimônio que você retiraria por ano. É uma hipótese, não uma taxa segura garantida.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Buraco anual</dt><dd>Parte dos gastos que o INSS e as outras rendas não cobrem e que sairá do patrimônio.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Núcleo</dt><dd>Buraco anual dividido pela régua. Com buraco de R$ 120 mil e régua de 4%, o núcleo é de R$ 3 milhões.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Ponte</dt><dd>Reserva para os anos entre parar de trabalhar e começar a receber o INSS e as outras rendas.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Folga de 10%</dt><dd>Margem opcional sobre o núcleo.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Linha do Suficiente</dt><dd>Núcleo, folga, ponte e dívidas restantes somados. Supõe renda sem prazo para acabar, por isso costuma exigir mais capital.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Idade de cruzamento</dt><dd>Quando o patrimônio projetado alcança a Linha, se os aportes continuarem até lá.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Capital para durar até o horizonte</dt><dd>Valor que paga as despesas só até a idade final informada, usando o seu retorno real. Pode terminar em zero.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Retorno real líquido</dt><dd>Rendimento acima da inflação, já descontados impostos e taxas.</dd></div>
+        </dl>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900">5. Quando a Linha e a longevidade discordam</h3>
+        <p>É possível ficar abaixo da Linha e, ainda assim, o dinheiro durar até o horizonte. A Linha preserva o patrimônio por tempo indeterminado. O teste de longevidade permite consumi-lo. Se você quer deixar herança ou ter mais margem, dê mais peso à Linha. Nos dois casos, considere que o retorno real varia de ano para ano e que quedas no início da aposentadoria pesam mais.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900">6. O que a ferramenta não calcula</h3>
+        <p>Impostos sobre resgates, rendas temporárias, oscilação dos investimentos, aumento do plano de saúde acima da inflação, mudança de renda e gastos após a morte de um dos cônjuges, seguros e custos de inventário. Avalie esses pontos à parte.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900">7. Dúvidas comuns</h3>
+        <dl class="space-y-2">
+          <div><dt class="font-semibold text-slate-900">O valor que digitei mudou sozinho.</dt><dd>Ele estava fora do limite do campo. Um aviso informa o ajuste.</dd></div>
+          <div><dt class="font-semibold text-slate-900">O saldo ficou negativo. Meu patrimônio acabou?</dt><dd>Não. Significa que ele fica abaixo da Linha na idade alvo.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Meus dados ficam salvos?</dt><dd>Não. Ao fechar ou recarregar a página, os campos voltam zerados. Salve em PDF.</dd></div>
+          <div><dt class="font-semibold text-slate-900">Os gráficos não aparecem.</dt><dd>Eles dependem de internet. Verifique a conexão e recarregue a página.</dd></div>
+        </dl>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900">8. Suporte</h3>
+        <p>Desenvolvido por <strong>Anderson Gonçalves Portella</strong>. Dúvidas, erros e sugestões: <a class="text-blue-700 underline break-all" href="mailto:andersonportella@id.uff.br?subject=Suporte%20-%20Planejador%20Financeiro">andersonportella@id.uff.br</a>. Descreva o que aconteceu e não envie documentos ou dados financeiros pessoais.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Faixa de Alerta e Seletor de Cenários -->
-  <section class="bg-amber-50 border-b border-amber-200">
+  <section class="bg-amber-50 border-b border-amber-200 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex items-start gap-3">
@@ -167,31 +273,17 @@
             </svg>
           </div>
           <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
-            <span class="font-semibold text-amber-950">Comparação de cenários:</span>
-Escolha um exemplo de despesas para preencher os campos automaticamente. Os resultados serão recalculados conforme a régua selecionada.
+            <span class="font-semibold text-amber-950">Comece pelos seus dados.</span>
+            Os campos vêm zerados. Se preferir ver como funciona, carregue um exemplo fictício.
           </div>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0 no-print" id="presetButtons">
-          <button type="button" data-preset="literal"
-            class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-amber-600 text-white border-amber-700 shadow-sm">
-            Exemplo A · R$ 26 mil/ano
-          </button>
-          <button type="button" data-preset="hip10x"
-            class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-amber-900 border-amber-300 hover:bg-amber-100">
-            Exemplo B · R$ 260 mil/ano
-          </button>
-          <button type="button" data-preset="hipMensal"
-            class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-amber-900 border-amber-300 hover:bg-amber-100">
-            Exemplo C · R$ 312 mil/ano
-          </button>
+          <button type="button" data-preset="exemploA" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-amber-900 border-amber-300 hover:bg-amber-100">Exemplo: 30 anos</button>
+          <button type="button" data-preset="exemploB" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-amber-900 border-amber-300 hover:bg-amber-100">Exemplo: 45 anos</button>
+          <button type="button" data-preset="exemploC" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-amber-900 border-amber-300 hover:bg-amber-100">Exemplo: casal, 58 e 56</button>
+          <button type="button" id="btnZerar" class="px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-100">Zerar campos</button>
         </div>
         </div>
-        <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-amber-950" aria-label="Explicação dos cenários">
-          <p class="rounded-lg border border-amber-200 bg-white/80 px-3 py-2"><strong>Exemplo A:</strong> orçamento de R$ 26 mil por ano (aprox. R$ 2.167/mês), incluindo R$ 9.600/ano de plano de saúde.</p>
-          <p class="rounded-lg border border-amber-200 bg-white/80 px-3 py-2"><strong>Exemplo B:</strong> orçamento de R$ 260 mil por ano (aprox. R$ 21.667/mês), incluindo R$ 96 mil/ano de plano de saúde.</p>
-          <p class="rounded-lg border border-amber-200 bg-white/80 px-3 py-2"><strong>Exemplo C:</strong> orçamento de R$ 312 mil por ano (R$ 26 mil/mês), incluindo R$ 115.200/ano de plano de saúde.</p>
-        </div>
-        <p class="mt-2 text-xs text-amber-900">Os três exemplos também definem dívida de R$ 25 mil/ano por 5 anos e INSS hipotético de R$ 3.500/mês para a pessoa principal e R$ 1.621/mês para a segunda pessoa (considerada somente no modo Casal). Patrimônio, aportes e retorno não são alterados. Personalize os campos para sua situação real. <strong>Saldo negativo</strong> significa que o patrimônio projetado é inferior ao capital exigido pela régua escolhida, não que o patrimônio seja negativo.</p>
       </div>
     </section>
     <!-- Conteúdo Principal -->
@@ -201,13 +293,14 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       <!-- Painel Lateral de Controles Interativos -->
       <aside class="w-full lg:w-80 xl:w-96 shrink-0 no-print">
         <!-- Botão de expandir/recolher no mobile -->
-        <button id="toggleControlsMobile" type="button"
+        <button id="toggleControlsMobile" type="button" aria-controls="controlsContainer" aria-expanded="true"
           class="lg:hidden w-full flex items-center justify-between px-4 py-3 mb-3 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-semibold text-slate-800">
           <span>Parâmetros e Simulador</span>
           <span id="toggleControlsIcon" class="text-blue-600 text-xs font-medium">Mostrar / Ocultar</span>
         </button>
 
         <div id="controlsContainer" class="card-exec p-5 space-y-6">
+          <p id="avisoCampos" role="status" aria-live="polite" class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950" hidden></p>
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Parâmetros da Simulação</h2>
             <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Reais de hoje</span>
@@ -245,28 +338,28 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inIdadeTitular">Idade atual da pessoa principal</label>
-                <input id="inIdadeTitular" type="number" min="35" max="65" step="1" value="52"
+                <input id="inIdadeTitular" type="number" min="18" max="75" step="1" value=""
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slIdadeTitular" type="range" min="35" max="65" step="1" value="52" class="w-full">
+              <input id="slIdadeTitular" type="range" min="18" max="75" step="1" value="18" class="w-full">
             </div>
 
             <div class="campo-segunda-pessoa" hidden>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inIdadeEsposa">Idade atual da segunda pessoa</label>
-                <input id="inIdadeEsposa" type="number" min="35" max="75" step="1" value="63"
+                <label class="text-xs font-medium text-slate-700" for="inIdadeSegunda">Idade atual da segunda pessoa</label>
+                <input id="inIdadeSegunda" type="number" min="18" max="80" step="1" value=""
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slIdadeEsposa" type="range" min="35" max="75" step="1" value="63" class="w-full">
+              <input id="slIdadeSegunda" type="range" min="18" max="80" step="1" value="18" class="w-full">
             </div>
 
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inIdadeAlvo">Idade alvo de parada (pessoa principal)</label>
-                <input id="inIdadeAlvo" type="number" min="52" max="68" step="1" value="60"
+                <input id="inIdadeAlvo" type="number" min="18" max="75" step="1" value=""
                   class="w-16 text-right text-xs font-semibold text-blue-700 border border-blue-200 bg-blue-50/40 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slIdadeAlvo" type="range" min="52" max="68" step="1" value="60" class="w-full">
+              <input id="slIdadeAlvo" type="range" min="18" max="75" step="1" value="18" class="w-full">
             </div>
 
             <div>
@@ -286,28 +379,32 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inPatrimonio">Patrimônio investido (R$)</label>
-                <input id="inPatrimonio" type="number" min="0" max="20000000" step="50000" value="3000000"
+                <input id="inPatrimonio" type="number" min="0" max="20000000" step="50000" value="0"
                   class="w-28 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slPatrimonio" type="range" min="0" max="10000000" step="50000" value="3000000" class="w-full">
+              <p id="fmtPatrimonio" class="text-[11px] text-slate-500 text-right mb-1"></p>
+              <input id="slPatrimonio" type="range" min="0" max="10000000" step="50000" value="0" class="w-full">
             </div>
 
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inAporte">Aporte anual real (R$/ano)</label>
-                <input id="inAporte" type="number" min="0" max="1000000" step="5000" value="150000"
+                <input id="inAporte" type="number" min="0" max="1000000" step="5000" value="0"
                   class="w-28 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slAporte" type="range" min="0" max="500000" step="5000" value="150000" class="w-full">
+              <p id="fmtAporte" class="text-[11px] text-slate-500 text-right mb-1"></p>
+              <input id="slAporte" type="range" min="0" max="500000" step="5000" value="0" class="w-full">
+              <p class="text-[11px] text-slate-500 leading-snug mt-1">O que sobra para investir depois de pagar gastos e dívidas.</p>
             </div>
 
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inRetorno">Retorno real líquido (% a.a.)</label>
-                <input id="inRetorno" type="number" min="1.0" max="8.0" step="0.1" value="4.0"
+                <input id="inRetorno" type="number" min="0" max="8.0" step="0.1" value="0"
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slRetorno" type="range" min="1.0" max="8.0" step="0.1" value="4.0" class="w-full">
+              <input id="slRetorno" type="range" min="0" max="8.0" step="0.1" value="0" class="w-full">
+              <p class="text-[11px] text-slate-500 leading-snug mt-1">Acima da inflação, já descontados impostos e taxas. Com 0%, o dinheiro apenas acompanha a inflação.</p>
             </div>
           </div>
 
@@ -318,28 +415,32 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inGastoAnual">Gasto anual total</label>
-                <input id="inGastoAnual" type="number" min="0" max="1500000" step="1000" value="26000"
+                <input id="inGastoAnual" type="number" min="0" max="1500000" step="1000" value="0"
                   class="w-28 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slGastoAnual" type="range" min="0" max="600000" step="1000" value="26000" class="w-full">
+              <p id="fmtGastoAnual" class="text-[11px] text-slate-500 text-right mb-1"></p>
+              <input id="slGastoAnual" type="range" min="0" max="600000" step="1000" value="0" class="w-full">
+              <p class="text-[11px] text-slate-500 leading-snug mt-1">Padrão de vida na aposentadoria, com plano de saúde e sem as dívidas.</p>
             </div>
 
             <div>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inSaudeAnual">Plano de saúde (R$/ano)</label>
-                <input id="inSaudeAnual" type="number" min="0" max="300000" step="500" value="9600"
+                <label class="text-xs font-medium text-slate-700" for="inSaudeAnual">Plano de saúde, já incluído no gasto (R$/ano)</label>
+                <input id="inSaudeAnual" type="number" min="0" max="300000" step="500" value="0"
                   class="w-28 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slSaudeAnual" type="range" min="0" max="200000" step="500" value="9600" class="w-full">
+              <p id="fmtSaudeAnual" class="text-[11px] text-slate-500 text-right mb-1"></p>
+              <input id="slSaudeAnual" type="range" min="0" max="200000" step="500" value="0" class="w-full">
             </div>
 
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inDividaAnual">Dívidas anuais (R$/ano)</label>
-                <input id="inDividaAnual" type="number" min="0" max="500000" step="1000" value="25000"
+                <input id="inDividaAnual" type="number" min="0" max="500000" step="1000" value="0"
                   class="w-28 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slDividaAnual" type="range" min="0" max="200000" step="1000" value="25000" class="w-full">
+              <p id="fmtDividaAnual" class="text-[11px] text-slate-500 text-right mb-1"></p>
+              <input id="slDividaAnual" type="range" min="0" max="200000" step="1000" value="0" class="w-full">
             </div>
 
             <div class="flex items-center justify-between pt-1">
@@ -355,60 +456,61 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
             <div id="dividaPrazoWrapper">
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inDividaAnos">Prazo finito das dívidas (anos)</label>
-                <input id="inDividaAnos" type="number" min="1" max="30" step="1" value="5"
+                <input id="inDividaAnos" type="number" min="1" max="30" step="1" value="1"
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slDividaAnos" type="range" min="1" max="30" step="1" value="5" class="w-full">
+              <input id="slDividaAnos" type="range" min="1" max="30" step="1" value="1" class="w-full">
             </div>
           </div>
 
-          <!-- Grupo 4: INSS Conservador (2026) -->
+          <!-- Grupo 4: INSS -->
           <div class="space-y-3.5 pt-2 border-t border-slate-100">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">INSS Conservador (2026)</h3>
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">INSS</h3>
               <button id="btnZeroInss" type="button"
                 class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
                 Testar sem INSS (R$ 0)
               </button>
             </div>
+            <p id="avisoInss" class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950" hidden></p>
             <p class="text-[11px] text-slate-500 leading-snug">
-              Referência 2026: piso R$ 1.621,00 e teto R$ 8.475,55 (Portaria Interministerial MPS/MF nº 13/2026).
+              <span id="inssReferencia"></span> Informe o benefício estimado no Meu INSS. Na regra geral, a idade mínima é de 62 anos para mulheres e 65 para homens.
             </p>
 
             <div class="campo-segunda-pessoa" hidden>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inInssEsposa">INSS segunda pessoa (R$/mês)</label>
-                <input id="inInssEsposa" type="number" min="0" max="8475.55" step="100" value="1621"
+                <label class="text-xs font-medium text-slate-700" for="inInssSegunda">INSS segunda pessoa (R$/mês)</label>
+                <input id="inInssSegunda" type="number" min="0" max="50000" step="any" value="0"
                   class="w-24 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slInssEsposa" type="range" min="0" max="8475.55" step="50" value="1621" class="w-full">
+              <input id="slInssSegunda" type="range" min="0" max="8475.55" step="50" value="0" class="w-full">
             </div>
 
             <div class="campo-segunda-pessoa" hidden>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inIdadeInssEsposa">Início INSS segunda pessoa (idade)</label>
-                <input id="inIdadeInssEsposa" type="number" min="55" max="75" step="1" value="63"
+                <label class="text-xs font-medium text-slate-700" for="inIdadeInssSegunda">Início INSS segunda pessoa (idade)</label>
+                <input id="inIdadeInssSegunda" type="number" min="55" max="80" step="1" value="65"
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slIdadeInssEsposa" type="range" min="55" max="75" step="1" value="63" class="w-full">
+              <input id="slIdadeInssSegunda" type="range" min="55" max="80" step="1" value="65" class="w-full">
             </div>
 
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inInssTitular">INSS pessoa principal (R$/mês)</label>
-                <input id="inInssTitular" type="number" min="0" max="8475.55" step="100" value="3500"
+                <input id="inInssTitular" type="number" min="0" max="50000" step="any" value="0"
                   class="w-24 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slInssTitular" type="range" min="0" max="8475.55" step="50" value="3500" class="w-full">
+              <input id="slInssTitular" type="range" min="0" max="8475.55" step="50" value="0" class="w-full">
             </div>
 
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="text-xs font-medium text-slate-700" for="inIdadeInssTitular">Início INSS pessoa principal (idade)</label>
-                <input id="inIdadeInssTitular" type="number" min="55" max="68" step="1" value="65"
+                <input id="inIdadeInssTitular" type="number" min="55" max="75" step="1" value="65"
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
-              <input id="slIdadeInssTitular" type="range" min="55" max="68" step="1" value="65" class="w-full">
+              <input id="slIdadeInssTitular" type="range" min="55" max="75" step="1" value="65" class="w-full">
             </div>
 
             <div class="flex items-center justify-between pt-1">
@@ -421,6 +523,33 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
               </div>
             </div>
 
+          </div>
+
+          <!-- Grupo 5: Outras rendas -->
+          <div class="space-y-3.5 pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Outras rendas permanentes</h3>
+            <p class="text-[11px] text-slate-500 leading-snug">Previdência complementar vitalícia, aluguéis ou pensões. Some tudo, já sem impostos e custos.</p>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="text-xs font-medium text-slate-700" for="inOutraRenda">Outras rendas (R$/mês)</label>
+                <input id="inOutraRenda" type="number" min="0" max="500000" step="any" value="0"
+                  class="w-24 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+              <input id="slOutraRenda" type="range" min="0" max="30000" step="100" value="0" class="w-full">
+              <p class="text-[11px] text-slate-500 leading-snug mt-1">Não inclua no patrimônio investido o bem que gera esta renda, para não contar duas vezes. Rendas com prazo para acabar ficam de fora.</p>
+            </div>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="text-xs font-medium text-slate-700" for="inIdadeOutraRenda">Início das outras rendas (idade da pessoa principal)</label>
+                <input id="inIdadeOutraRenda" type="number" min="18" max="90" step="1" value="65"
+                  class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+              <input id="slIdadeOutraRenda" type="range" min="18" max="90" step="1" value="65" class="w-full">
+            </div>
+          </div>
+
+          <!-- Grupo 6: Margem de segurança -->
+          <div class="space-y-3.5 pt-2 border-t border-slate-100">
             <div class="flex items-center justify-between">
               <label for="chkFolga" class="text-xs font-medium text-slate-700 cursor-pointer">
                 Incluir folga de 10% sobre o núcleo
@@ -432,15 +561,33 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
             </div>
 
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 leading-relaxed">
-              <span class="font-semibold text-slate-800">Nota técnica sobre a Ponte do INSS:</span>
-              para não superestimar a reserva quando o gasto permanente é menor que o INSS futuro total, o motor calcula a ponte ano a ano como o déficit sem o benefício que ainda não iniciou menos o buraco final pós-INSS.
+              <span class="font-semibold text-slate-800">Nota técnica sobre a ponte:</span>
+              reserva para os anos em que o INSS ou as outras rendas ainda não começaram. Soma, ano a ano, só o que falta além do buraco permanente.
             </div>
           </div>
         </div>
       </aside>
 
       <!-- Área Direita: KPIs, Gráficos e Relatório -->
-      <div class="flex-1 min-w-0 space-y-6">
+      <div id="resultados" class="w-full flex-1 min-w-0 space-y-6">
+
+        <!-- Premissas, visíveis somente na impressão -->
+        <section id="premissas" class="card-exec p-5 only-print">
+          <h2 class="text-sm font-bold text-slate-900">Premissas utilizadas</h2>
+          <p id="premissasData" class="text-xs text-slate-500 mb-2"></p>
+          <div id="premissasLista" class="text-xs text-slate-700" style="columns:2"></div>
+        </section>
+
+        <section id="painelVazio" class="card-exec p-6 space-y-3 no-print">
+          <h2 class="text-lg font-bold text-slate-900">Preencha estes campos para ver o resultado</h2>
+          <ul id="listaFaltam" class="list-disc pl-5 text-sm text-slate-700 space-y-1"></ul>
+          <p class="text-sm text-slate-600">Depois informe patrimônio, aportes, retorno, INSS e outras rendas. O que ficar em zero entra no cálculo como zero.</p>
+        </section>
+
+        <div id="painelResultados" class="space-y-6" hidden>
+        <p id="avisoExemplo" hidden class="no-print rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950">
+          <strong>Exemplo com números fictícios.</strong> Use Zerar campos para informar a sua situação.
+        </p>
 
         <!-- 6 Cartões KPI Dinâmicos -->
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 print-grid-2">
@@ -456,11 +603,11 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
             <p id="kpiDiffSub" class="text-xs text-slate-500 mt-1">Diferença na idade alvo</p>
           </div>
 
-          <!-- KPI 2: Buraco Anual Pós-INSS -->
+          <!-- KPI 2: Buraco Anual -->
           <div class="card-exec p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Buraco Anual Pós-INSS</span>
-              <span class="text-[11px] font-medium text-slate-400">Após início dos benefícios</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Buraco Anual</span>
+              <span class="text-[11px] font-medium text-slate-400">Com todas as rendas ativas</span>
             </div>
             <div id="kpiBuracoAnual" class="text-2xl font-extrabold text-slate-900 tracking-tight">R$ 0</div>
             <p id="kpiBuracoMensal" class="text-xs text-slate-500 mt-1">Equivalente mensal: R$ 0/mês</p>
@@ -520,16 +667,46 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
           </div>
         </section>
 
+        <!-- Respostas acionáveis -->
+        <section class="card-exec p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">O que fazer com este resultado</h2>
+            <p class="text-xs text-slate-500">Cada resposta muda uma variável e mantém as demais. Régua de <span id="acaoRegua">4%</span>.</p>
+          </div>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+            <div>
+              <dt class="text-xs font-semibold text-slate-600">Aporte anual para alcançar a Linha na idade alvo</dt>
+              <dd id="acaoAporte" class="text-lg font-bold text-slate-900"></dd>
+              <dd id="acaoAporteSub" class="text-xs text-slate-500"></dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold text-slate-600">Gasto anual que a Linha comporta na idade alvo</dt>
+              <dd id="acaoGasto" class="text-lg font-bold text-slate-900"></dd>
+              <dd id="acaoGastoSub" class="text-xs text-slate-500"></dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold text-slate-600" id="acaoCapitalTit"></dt>
+              <dd id="acaoCapital" class="text-lg font-bold text-slate-900"></dd>
+              <dd id="acaoCapitalSub" class="text-xs text-slate-500"></dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold text-slate-600">Até quando o dinheiro dura</dt>
+              <dd id="acaoDuracao" class="text-sm font-semibold text-slate-900"></dd>
+              <dd class="text-xs text-slate-500">Parando na idade alvo, por retorno real na aposentadoria.</dd>
+            </div>
+          </dl>
+        </section>
+
         <!-- Grade dos 4 Gráficos Dinâmicos -->
         <section class="grid grid-cols-1 xl:grid-cols-2 gap-6 print-grid-2">
           <!-- Gráfico 1: Patrimônio vs Linhas -->
           <div class="card-exec p-5 flex flex-col">
             <div class="mb-3">
               <h2 class="text-sm font-bold text-slate-900">Patrimônio Projetado vs. Linhas do Suficiente (3%, 4% e 5%)</h2>
-              <p class="text-xs text-slate-500">Da idade atual até os 70 anos. Note a queda das linhas à medida que a ponte do INSS encurta.</p>
+              <p class="text-xs text-slate-500">Da idade atual em diante. Note a queda das linhas à medida que a ponte até as rendas encurta.</p>
             </div>
             <div class="relative h-72 w-full">
-              <canvas id="chartTrajetoria"></canvas>
+              <canvas id="chartTrajetoria" role="img" aria-label="Gráfico de linhas: patrimônio projetado e Linhas do Suficiente por idade"></canvas>
             </div>
           </div>
 
@@ -537,10 +714,10 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
           <div class="card-exec p-5 flex flex-col">
             <div class="mb-3">
               <h2 class="text-sm font-bold text-slate-900">Composição da Linha do Suficiente na Idade Alvo</h2>
-              <p class="text-xs text-slate-500">Decomposição em Núcleo Estilo de Vida, Núcleo Saúde, Folga 10%, Ponte INSS e Dívida Finita.</p>
+              <p class="text-xs text-slate-500">Decomposição em Núcleo Estilo de Vida, Núcleo Saúde, Folga 10%, Ponte e Dívida Finita.</p>
             </div>
             <div class="relative h-72 w-full">
-              <canvas id="chartComposicao"></canvas>
+              <canvas id="chartComposicao" role="img" aria-label="Gráfico de barras: composição da Linha do Suficiente em cada régua"></canvas>
             </div>
           </div>
 
@@ -551,7 +728,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
               <p class="text-xs text-slate-500" id="chartLongSub">Saldo líquido partindo da idade alvo até os 95 anos sob retorno real líquido de 3%, 4% e 5% a.a.</p>
             </div>
             <div class="relative h-72 w-full">
-              <canvas id="chartLongevidade"></canvas>
+              <canvas id="chartLongevidade" role="img" aria-label="Gráfico de linhas: saldo na aposentadoria por retorno real"></canvas>
             </div>
           </div>
 
@@ -562,7 +739,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
               <p class="text-xs text-slate-500" id="chartSensSub">Comparação na régua selecionada (valores positivos favorecem sua aposentadoria).</p>
             </div>
             <div class="relative h-72 w-full">
-              <canvas id="chartSensibilidade"></canvas>
+              <canvas id="chartSensibilidade" role="img" aria-label="Gráfico de barras: impacto de cada mudança na folga patrimonial"></canvas>
             </div>
           </div>
         </section>
@@ -575,7 +752,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
               <p class="text-xs text-slate-500">Análise automática atualizada em tempo real conforme os parâmetros informados.</p>
             </div>
             <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto">
-              <span id="modoAtivo">Individual</span> · Hipóteses de retirada &amp; Ponte do INSS
+              <span id="modoAtivo">Individual</span> · Hipóteses de retirada e ponte
             </span>
           </div>
 
@@ -585,7 +762,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
           </div>
 
           <!-- Tabela Comparativa Completa -->
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <div class="tabela-wrap overflow-x-auto border border-slate-200 rounded-xl" tabindex="0" role="region" aria-label="Tabela comparativa das réguas">
             <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
               <thead class="bg-slate-50">
                 <tr>
@@ -593,7 +770,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
                   <th class="px-4 py-3 text-right font-bold text-slate-700">Fator</th>
                   <th class="px-4 py-3 text-right font-bold text-slate-700">Núcleo</th>
                   <th class="px-4 py-3 text-right font-bold text-slate-700">Folga 10%</th>
-                  <th class="px-4 py-3 text-right font-bold text-slate-700">Ponte INSS</th>
+                  <th class="px-4 py-3 text-right font-bold text-slate-700">Ponte</th>
                   <th class="px-4 py-3 text-right font-bold text-slate-700">Dívida Finita</th>
                   <th class="px-4 py-3 text-right font-bold text-slate-900">Linha na Idade Alvo</th>
                   <th class="px-4 py-3 text-right font-bold text-blue-700">Patrimônio Projetado</th>
@@ -623,7 +800,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
                 O patrimônio existe para comprar liberdade de tempo. Se você já cruzou a Linha do Suficiente (ou está muito próximo dela), faça o exercício prático: imagine uma terça-feira comum daqui a 12 meses sem a obrigação do trabalho. O que preencheria sua manhã, tarde e noite com propósito, saúde e convivência?
               </p>
               <p class="text-xs text-slate-600 leading-relaxed">
-                Continuar acumulando além da Linha costuma entregar retorno marginal menor em bem-estar frente ao custo de abrir mão de anos saudáveis de vida. Use os controles ao lado para testar o impacto de antecipar a data de parada ou reduzir aportes.
+                Cruzar a Linha não é autorização para parar. Antes de decidir, repita a simulação com régua de 3%, retorno menor e sem INSS, e veja se a resposta continua a mesma.
               </p>
             </div>
 
@@ -633,7 +810,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
                 <h3 class="text-sm font-bold text-slate-900">Checklist Interativo Pré-Aposentadoria</h3>
                 <span id="checklistProgress" class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0 / 7 concluídos</span>
               </div>
-              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider pt-1">Checklist do Botão (Meu INSS)</p>
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider pt-1">Antes de pedir o benefício (Meu INSS)</p>
               <ul class="space-y-2 text-xs text-slate-700">
                 <li class="flex items-start gap-2.5">
                   <input type="checkbox" class="chk-item mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" id="ck1">
@@ -661,16 +838,18 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
               <ul class="space-y-2 text-xs text-slate-700">
                 <li class="flex items-start gap-2.5">
                   <input type="checkbox" class="chk-item mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" id="ck6">
-                  <label for="ck6" class="cursor-pointer">Confirmar tempo de contribuição mensal ao plano (10 anos ou mais garante direito indeterminado).</label>
+                  <label for="ck6" class="cursor-pointer">Confirmar por quantos anos você pagou parte da mensalidade do plano (coparticipação não conta). Com 10 anos ou mais, a permanência não tem prazo definido enquanto a empresa mantiver plano para os empregados ativos. Com menos, vale um ano para cada ano de contribuição. Você assume o pagamento integral.</label>
                 </li>
                 <li class="flex items-start gap-2.5">
                   <input type="checkbox" class="chk-item mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" id="ck7">
-                  <label for="ck7" class="cursor-pointer">Respeitar o prazo de 30 dias da ANS após comunicação do empregador para formalizar a permanência integral.</label>
+                  <label for="ck7" class="cursor-pointer">Formalizar a opção de permanência em até 30 dias da comunicação do empregador (RN ANS nº 488/2022).</label>
                 </li>
               </ul>
             </div>
           </div>
         </section>
+
+        </div>
 
         <!-- Rodapé Metodológico -->
         <footer class="card-exec p-5 text-[11px] text-slate-500 leading-relaxed space-y-2">
@@ -690,11 +869,25 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
           <p>
             <strong>Caráter educacional:</strong> este aplicativo tem finalidade estritamente educacional e de simulação financeira. Não constitui recomendação de investimentos, aconselhamento tributário ou parecer previdenciário individualizado. Não possui vínculo, chancela ou certificação da Planejar/FPSB.
           </p>
+          <div class="border-t border-slate-200 pt-3 text-xs text-slate-600 space-y-1">
+            <p>Desenvolvido por <strong class="text-slate-900">Anderson Gonçalves Portella</strong></p>
+            <p>Suporte: <a class="text-blue-700 underline break-all" href="mailto:andersonportella@id.uff.br?subject=Suporte%20-%20Planejador%20Financeiro">andersonportella@id.uff.br</a></p>
+            <p>Versão 1.2.0 · Licença MIT · <a class="text-blue-700 underline" target="_blank" rel="noopener" href="https://github.com/andersonportella-collab">GitHub do desenvolvedor</a></p>
+          </div>
         </footer>
 
       </div>
     </div>
   </main>
+
+  <!-- Resumo fixo no celular -->
+  <div id="barraResumo" class="lg:hidden no-print fixed bottom-0 inset-x-0 z-10 bg-white border-t border-slate-300 px-4 py-3 flex items-center justify-between gap-3" hidden style="display:none">
+    <div class="min-w-0">
+      <p id="barraStatus" class="text-xs text-slate-600"></p>
+      <p id="barraValor" class="text-base font-bold text-slate-900"></p>
+    </div>
+    <button id="barraBotao" type="button" class="shrink-0 px-3 py-2.5 rounded-lg bg-blue-600 text-white text-xs font-semibold cursor-pointer">Ver resultados</button>
+  </div>
 
   <script>
     // =========================================================================
@@ -725,39 +918,35 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       return fmtBRL.format(val);
     };
 
+    // =========================================================================
+    // VALORES OFICIAIS DO INSS: atualizar aqui quando sair a nova portaria
+    // =========================================================================
+    const INSS_REF = {
+      ano: 2026,
+      piso: 1621.00,
+      teto: 8475.55,
+      ato: 'Portaria Interministerial MPS/MF nº 13/2026',
+      // Piso já fixado para o ano seguinte, ou null
+      proximo: { ano: 2027, piso: 1743.00, ato: 'Decreto nº 13.219/2026' }
+    };
+
+    const ZERADO = {
+      casal: false, IdadeTitular: '', IdadeSegunda: '', IdadeAlvo: '', Horizonte: 95,
+      Patrimonio: 0, Aporte: 0, Retorno: 0, GastoAnual: 0, SaudeAnual: 0, DividaAnual: 0, DividaAnos: 1,
+      InssTitular: 0, IdadeInssTitular: 65, InssSegunda: 0, IdadeInssSegunda: 65, OutraRenda: 0, IdadeOutraRenda: 65
+    };
+
+    // Pessoas e valores fictícios
     const PRESETS = {
-      literal: {
-        gastoAnual: 26000,
-        saudeAnual: 9600,
-        dividaAnual: 25000,
-        dividaAnos: 5,
-        dividaPerpetua: false,
-        inssEsposa: 1621,
-        inssTitular: 3500
-      },
-      hip10x: {
-        gastoAnual: 260000,
-        saudeAnual: 96000,
-        dividaAnual: 25000,
-        dividaAnos: 5,
-        dividaPerpetua: false,
-        inssEsposa: 1621,
-        inssTitular: 3500
-      },
-      hipMensal: {
-        gastoAnual: 312000,
-        saudeAnual: 115200,
-        dividaAnual: 25000,
-        dividaAnos: 5,
-        dividaPerpetua: false,
-        inssEsposa: 1621,
-        inssTitular: 3500
-      }
+      exemploA: { ...ZERADO, IdadeTitular: 30, IdadeAlvo: 65, Patrimonio: 50000, Aporte: 24000, Retorno: 4, GastoAnual: 84000, SaudeAnual: 12000, InssTitular: 3000 },
+      exemploB: { ...ZERADO, IdadeTitular: 45, IdadeAlvo: 62, Patrimonio: 600000, Aporte: 60000, Retorno: 4, GastoAnual: 144000, SaudeAnual: 24000, DividaAnual: 18000, DividaAnos: 6, InssTitular: 5000 },
+      exemploC: { ...ZERADO, casal: true, IdadeTitular: 58, IdadeSegunda: 56, IdadeAlvo: 63, Patrimonio: 1800000, Aporte: 80000, Retorno: 4, GastoAnual: 180000, SaudeAnual: 48000, InssTitular: 6000, InssSegunda: 2500, IdadeInssSegunda: 62, OutraRenda: 2000, IdadeOutraRenda: 63 }
     };
 
     let selectedRate = 0.04;
-    let savedInss = { esposa: 1621, titular: 3500 };
+    let savedInss = { segunda: 0, titular: 0 };
     let inssZeroed = false;
+    let quadroGraficos = 0;
 
     // Instâncias Chart.js
     let chartTrajetoria = null;
@@ -769,37 +958,46 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
     // LEITURA DOS PARÂMETROS DA INTERFACE
     // =========================================================================
     function getState() {
+      // Campo vazio ou inválido usa o padrão. Zero é um valor válido.
+      const num = (id, padrao, min, max) => {
+        const v = parseFloat(document.getElementById(id).value);
+        return Math.max(min, Math.min(max, Number.isFinite(v) ? v : padrao));
+      };
+      const int = (...a) => Math.trunc(num(...a));
       const modoCasal = document.querySelector('input[name="tipoPlanejamento"]:checked').value === 'casal';
-      const idadeTitular = Math.max(35, Math.min(65, parseInt(document.getElementById('inIdadeTitular').value, 10) || 52));
-      const idadeEsposa = Math.max(35, Math.min(75, parseInt(document.getElementById('inIdadeEsposa').value, 10) || 63));
-      const idadeAlvo = Math.max(idadeTitular, Math.min(68, parseInt(document.getElementById('inIdadeAlvo').value, 10) || 60));
-      const horizonte = Math.max(80, Math.min(105, parseInt(document.getElementById('inHorizonte').value, 10) || 95));
+      const idadeTitular = int('inIdadeTitular', 18, 18, 75);
+      const idadeSegunda = int('inIdadeSegunda', 18, 18, 80);
+      const idadeAlvo = Math.max(idadeTitular, int('inIdadeAlvo', 18, 18, 75));
+      const horizonte = int('inHorizonte', 95, 80, 105);
 
-      const patrimonio = Math.max(0, parseFloat(document.getElementById('inPatrimonio').value) || 0);
-      const aporte = Math.max(0, parseFloat(document.getElementById('inAporte').value) || 0);
-      const retorno = Math.max(0.01, Math.min(0.08, (parseFloat(document.getElementById('inRetorno').value) || 4.0) / 100));
+      const patrimonio = num('inPatrimonio', 0, 0, Infinity);
+      const aporte = num('inAporte', 0, 0, Infinity);
+      const retorno = num('inRetorno', 0, 0, 8) / 100;
 
-      const gastoAnual = Math.max(0, parseFloat(document.getElementById('inGastoAnual').value) || 0);
-      const saudeAnualRaw = Math.max(0, parseFloat(document.getElementById('inSaudeAnual').value) || 0);
-      const saudeAnual = Math.min(saudeAnualRaw, gastoAnual);
+      const gastoAnual = num('inGastoAnual', 0, 0, Infinity);
+      const saudeAnual = Math.min(num('inSaudeAnual', 0, 0, Infinity), gastoAnual);
 
-      const dividaAnual = Math.max(0, parseFloat(document.getElementById('inDividaAnual').value) || 0);
+      const dividaAnual = num('inDividaAnual', 0, 0, Infinity);
       const dividaPerpetua = document.getElementById('chkDividaPerpetua').checked;
-      const dividaAnos = Math.max(1, Math.min(30, parseInt(document.getElementById('inDividaAnos').value, 10) || 5));
+      const dividaAnos = int('inDividaAnos', 1, 1, 30);
 
-      const inssEsposa = modoCasal ? Math.max(0, Math.min(8475.55, parseFloat(document.getElementById('inInssEsposa').value) || 0)) : 0;
-      const idadeInssEsposa = Math.max(idadeEsposa, Math.min(75, parseInt(document.getElementById('inIdadeInssEsposa').value, 10) || 63));
-      const inssTitular = Math.max(0, Math.min(8475.55, parseFloat(document.getElementById('inInssTitular').value) || 0));
-      const idadeInssTitular = Math.max(55, Math.min(68, parseInt(document.getElementById('inIdadeInssTitular').value, 10) || 65));
+      const inssSegunda = modoCasal ? num('inInssSegunda', 0, 0, 50000) : 0;
+      const idadeInssSegunda = Math.max(idadeSegunda, int('inIdadeInssSegunda', 65, 55, 80));
+      const inssTitular = num('inInssTitular', 0, 0, 50000);
+      const idadeInssTitular = int('inIdadeInssTitular', 65, 55, 75);
+
+      const outraRenda = num('inOutraRenda', 0, 0, 500000);
+      const idadeOutraRenda = int('inIdadeOutraRenda', 65, 18, 90);
 
       const incluirDecimo = document.getElementById('chkDecimo').checked;
       const incluirFolga = document.getElementById('chkFolga').checked;
 
       return {
-        modoCasal, idadeTitular, idadeEsposa, idadeAlvo, horizonte,
+        modoCasal, idadeTitular, idadeSegunda, idadeAlvo, horizonte,
         patrimonio, aporte, retorno,
         gastoAnual, saudeAnual, dividaAnual, dividaPerpetua, dividaAnos,
-        inssEsposa, idadeInssEsposa, inssTitular, idadeInssTitular,
+        inssSegunda, idadeInssSegunda, inssTitular, idadeInssTitular,
+        outraRenda, idadeOutraRenda,
         incluirDecimo, incluirFolga,
         rate: selectedRate
       };
@@ -808,27 +1006,32 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
     // =========================================================================
     // MOTOR DE CÁLCULO SIMPLIFICADO (REAIS DE HOJE)
     // =========================================================================
-    function computeMetricsAtAge(s, t, r) {
+    // Renda anual já iniciada: INSS das duas pessoas e outras rendas (12 parcelas)
+    function rendaAnual(s, idadeTitular, idadeSegunda) {
       const mult = s.incluirDecimo ? 13 : 12;
-      const pisoEsposa = s.inssEsposa * mult;
-      const pisoTitular = s.inssTitular * mult;
+      return (idadeTitular >= s.idadeInssTitular ? s.inssTitular * mult : 0) +
+        (idadeSegunda >= s.idadeInssSegunda ? s.inssSegunda * mult : 0) +
+        (idadeTitular >= s.idadeOutraRenda ? s.outraRenda * 12 : 0);
+    }
+
+    function computeMetricsAtAge(s, t, r) {
+      const rendaTotal = rendaAnual(s, Infinity, Infinity);
       const gastoPermanente = s.gastoAnual + (s.dividaPerpetua ? s.dividaAnual : 0);
-      const buracoAnual = Math.max(0, gastoPermanente - (pisoEsposa + pisoTitular));
+      const buracoAnual = Math.max(0, gastoPermanente - rendaTotal);
 
       const dt = Math.max(0, t - s.idadeTitular);
-      const idadeEsposaNaParada = s.idadeEsposa + dt;
+      const idadeSegundaNaParada = s.idadeSegunda + dt;
 
-      // Ponte do INSS ano a ano limitada ao déficit efetivamente necessário
+      // Ponte até as rendas, ano a ano, limitada ao déficit efetivamente necessário
       const maxWaitYears = Math.max(
         0,
-        Math.max(s.idadeInssTitular - t, s.modoCasal ? s.idadeInssEsposa - idadeEsposaNaParada : 0)
+        s.idadeInssTitular - t,
+        s.modoCasal ? s.idadeInssSegunda - idadeSegundaNaParada : 0,
+        s.outraRenda > 0 ? s.idadeOutraRenda - t : 0
       );
       let ponte = 0;
       for (let k = 0; k < maxWaitYears; k++) {
-        const ageT = t + k;
-        const ageE = idadeEsposaNaParada + k;
-        const inssJaRecebe = (ageT >= s.idadeInssTitular ? pisoTitular : 0) + (ageE >= s.idadeInssEsposa ? pisoEsposa : 0);
-        const deficitAno = Math.max(0, gastoPermanente - inssJaRecebe);
+        const deficitAno = Math.max(0, gastoPermanente - rendaAnual(s, t + k, idadeSegundaNaParada + k));
         ponte += Math.max(0, deficitAno - buracoAnual);
       }
 
@@ -853,7 +1056,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       }
 
       return {
-        t, r, mult, pisoEsposa, pisoTitular, gastoPermanente,
+        t, r, rendaTotal, gastoPermanente,
         buracoAnual, ponte, dividaFinita, nucleo, nucleoSaude, nucleoEstilo,
         folga, linha, pat, diff: pat - linha, propSaude
       };
@@ -879,9 +1082,6 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
 
     function simulateLongevity(s, ret) {
       const mAlvo = computeMetricsAtAge(s, s.idadeAlvo, s.rate);
-      const mult = mAlvo.mult;
-      const pisoEsposa = s.inssEsposa * mult;
-      const pisoTitular = s.inssTitular * mult;
       const dt = Math.max(0, s.idadeAlvo - s.idadeTitular);
       const dividaAnosRestantes = s.dividaPerpetua ? 999 : Math.max(0, s.dividaAnos - dt);
 
@@ -892,20 +1092,76 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
 
       for (let ageT = s.idadeAlvo; ageT <= s.horizonte; ageT++) {
         const anoPos = ageT - s.idadeAlvo;
-        const ageE = s.idadeEsposa + dt + anoPos;
+        const ageE = s.idadeSegunda + dt + anoPos;
         ages.push(ageT);
         balances.push(saldo);
 
         if (ageT < s.horizonte) {
-          const inssAno = (ageT >= s.idadeInssTitular ? pisoTitular : 0) + (ageE >= s.idadeInssEsposa ? pisoEsposa : 0);
+          const rendaAno = rendaAnual(s, ageT, ageE);
           const saidaAno = s.gastoAnual + (anoPos < dividaAnosRestantes ? s.dividaAnual : 0);
-          saldo = Math.max(0, saldo * (1 + ret) + inssAno - saidaAno);
-          if (saldo <= 0 && depletedAge === null) {
-            depletedAge = ageT + 1;
-          }
+          const bruto = saldo * (1 + ret) + rendaAno - saidaAno;
+          // Só há esgotamento quando falta dinheiro, não quando o saldo termina exatamente em zero
+          if (bruto < -0.01 && depletedAge === null) depletedAge = ageT;
+          saldo = Math.max(0, bruto);
         }
       }
       return { ages, balances, depletedAge };
+    }
+
+    // Menor capital, na idade alvo, que paga todas as despesas até o horizonte
+    // com retorno constante. Mesma convenção de fluxo de simulateLongevity.
+    function capitalAteHorizonte(s, ret) {
+      const dt = Math.max(0, s.idadeAlvo - s.idadeTitular);
+      const dividaRestante = s.dividaPerpetua ? Infinity : Math.max(0, s.dividaAnos - dt);
+      let acumulado = 0, necessario = 0;
+      for (let k = 0; s.idadeAlvo + k < s.horizonte; k++) {
+        const renda = rendaAnual(s, s.idadeAlvo + k, s.idadeSegunda + dt + k);
+        const saida = s.gastoAnual + (k < dividaRestante ? s.dividaAnual : 0);
+        acumulado += (saida - renda) / Math.pow(1 + ret, k + 1);
+        necessario = Math.max(necessario, acumulado);
+      }
+      return necessario;
+    }
+
+    // Aporte anual que zera a diferença na idade alvo. Nulo se não há tempo para aportar.
+    function aporteNecessario(s) {
+      const dt = s.idadeAlvo - s.idadeTitular;
+      if (dt <= 0) return null;
+      const semAporte = computeMetricsAtAge({ ...s, aporte: 0 }, s.idadeAlvo, s.rate);
+      let fator = 0;
+      for (let k = 0; k < dt; k++) fator = fator * (1 + s.retorno) + 1;
+      return Math.max(0, -semAporte.diff) / fator;
+    }
+
+    // Maior gasto anual com patrimônio >= Linha. Nulo se nem o gasto zero é coberto.
+    function gastoSuportavel(s) {
+      const cobre = (g) => computeMetricsAtAge({ ...s, gastoAnual: g }, s.idadeAlvo, s.rate).diff >= 0;
+      if (!cobre(0)) return null;
+      let lo = 0, hi = 1000;
+      while (cobre(hi)) hi *= 2;
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) / 2;
+        if (cobre(mid)) lo = mid; else hi = mid;
+      }
+      return lo;
+    }
+
+    // Cenários do gráfico de sensibilidade. O rótulo descreve o que foi de fato calculado.
+    function cenariosSensibilidade(s) {
+      const base = computeMetricsAtAge(s, s.idadeAlvo, s.rate).diff;
+      const corte = Math.min(12000, s.gastoAnual);
+      const menos = Math.min(50000, s.aporte);
+      const lista = [
+        [['Cortar ' + fmtBRL.format(corte / 12), 'por mês no gasto'], { gastoAnual: s.gastoAnual - corte }],
+        [['INSS 20% menor', 'que o informado'], { inssTitular: s.inssTitular * 0.8, inssSegunda: s.inssSegunda * 0.8 }],
+        [['Aportar mais', 'R$ 50 mil por ano'], { aporte: s.aporte + 50000 }],
+        [['Aportar menos', fmtShort(menos) + ' por ano'], { aporte: s.aporte - menos }],
+        [['Parar 2 anos', 'mais tarde'], { idadeAlvo: s.idadeAlvo + 2 }]
+      ];
+      return lista.map(([rotulo, muda]) => {
+        const c = { ...s, ...muda };
+        return { rotulo, impacto: computeMetricsAtAge(c, c.idadeAlvo, c.rate).diff - base };
+      });
     }
 
     // =========================================================================
@@ -915,20 +1171,24 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       const s = getState();
       document.querySelectorAll('.campo-segunda-pessoa').forEach(el => { el.hidden = !s.modoCasal; });
       document.getElementById('modoAtivo').textContent = s.modoCasal ? 'Casal' : 'Individual';
-      // Sincroniza limites dinâmicos da idade alvo
-      const inAlvo = document.getElementById('inIdadeAlvo');
-      const slAlvo = document.getElementById('slIdadeAlvo');
-      inAlvo.min = s.idadeTitular;
-      slAlvo.min = s.idadeTitular;
-      if (parseInt(inAlvo.value, 10) < s.idadeTitular) {
-        inAlvo.value = s.idadeTitular;
-        slAlvo.value = s.idadeTitular;
-      }
-
       // Habilita/desabilita slider de prazo de dívida
       document.getElementById('dividaPrazoWrapper').classList.toggle('opacity-40', s.dividaPerpetua);
       document.getElementById('inDividaAnos').disabled = s.dividaPerpetua;
       document.getElementById('slDividaAnos').disabled = s.dividaPerpetua;
+
+      atualizarEquivalentes(s);
+      const faltam = camposFaltantes(s);
+      const pronto = faltam.length === 0;
+      document.getElementById('painelVazio').hidden = pronto;
+      document.getElementById('painelResultados').hidden = !pronto;
+      document.getElementById('premissas').hidden = !pronto;
+      if (!pronto) {
+        document.getElementById('listaFaltam').innerHTML = faltam.map(f => '<li>' + f + '</li>').join('');
+        document.getElementById('barraStatus').textContent = 'Falta preencher';
+        document.getElementById('barraValor').textContent = faltam.length + (faltam.length === 1 ? ' campo' : ' campos');
+        cancelAnimationFrame(quadroGraficos);
+        return;
+      }
 
       const m3 = computeMetricsAtAge(s, s.idadeAlvo, 0.03);
       const m4 = computeMetricsAtAge(s, s.idadeAlvo, 0.04);
@@ -951,12 +1211,12 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
         diffEl.className = 'text-2xl font-extrabold text-emerald-600 tracking-tight';
         diffEl.textContent = '+' + fmtBRL.format(mSel.diff);
       } else if (cSel.age !== null && (cSel.age - s.idadeAlvo) <= 2) {
-        badge.textContent = 'A menos de 2 anos';
+        badge.textContent = 'Até 2 anos após o alvo';
         badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
         diffEl.className = 'text-2xl font-extrabold text-amber-600 tracking-tight';
         diffEl.textContent = fmtBRL.format(mSel.diff);
       } else {
-        badge.textContent = 'Em Acumulação';
+        badge.textContent = 'Abaixo da Linha';
         badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
         diffEl.className = 'text-2xl font-extrabold text-rose-600 tracking-tight';
         diffEl.textContent = fmtBRL.format(mSel.diff);
@@ -998,8 +1258,8 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       // Tabela Comparativa
       const rows = [
         { label: 'Conservadora (3% a.a.)', m: m3, c: c3, factor: '33,3x', color: 'text-rose-700 bg-rose-50' },
-        { label: 'Padrão (4% a.a.)', m: m4, c: c4, factor: '25,0x', color: 'text-blue-700 bg-blue-50' },
-        { label: 'Ref. RF Brasil (5% a.a.)', m: m5, c: c5, factor: '20,0x', color: 'text-emerald-700 bg-emerald-50' }
+        { label: 'Intermediária (4% a.a.)', m: m4, c: c4, factor: '25,0x', color: 'text-blue-700 bg-blue-50' },
+        { label: 'Menos conservadora (5% a.a.)', m: m5, c: c5, factor: '20,0x', color: 'text-emerald-700 bg-emerald-50' }
       ];
       document.getElementById('tabelaComparativa').innerHTML = rows.map(row => {
         const saldoClass = row.m.diff >= 0 ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold';
@@ -1026,19 +1286,104 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
         'Saldo líquido partindo dos ' + s.idadeAlvo + ' anos até os ' + s.horizonte + ' anos sob retorno real líquido de 3%, 4% e 5% a.a.';
 
       // Diagnóstico textual
-      updateDiagnostico(s, mSel, cSel, m4, c4);
+      updateDiagnostico(s, mSel, cSel);
+      updateAcoes(s, mSel);
+      updateApoio(s, mSel);
 
-      // Atualiza os 4 gráficos
-      updateCharts(s, m3, m4, m5, mSel);
+      // Gráficos: no máximo um redesenho por quadro, mesmo arrastando o slider
+      cancelAnimationFrame(quadroGraficos);
+      quadroGraficos = requestAnimationFrame(() => updateCharts(s, m3, m4, m5));
     }
 
-    function updateDiagnostico(s, mSel, cSel, m4, c4) {
+    function updateAcoes(s, mSel) {
+      const set = (id, v) => { document.getElementById(id).textContent = v; };
+      set('acaoRegua', Math.round(s.rate * 100) + '%');
+
+      const ap = aporteNecessario(s);
+      set('acaoAporte', ap === null ? 'Não se aplica' : fmtBRL.format(ap) + '/ano');
+      set('acaoAporteSub', ap === null ? 'A idade alvo é a idade atual.'
+        : 'Você informou ' + fmtBRL.format(s.aporte) + '/ano. ' + (ap > s.aporte ? 'Faltam ' + fmtBRL.format(ap - s.aporte) + '/ano.' : 'É suficiente nesta régua.'));
+
+      const g = gastoSuportavel(s);
+      set('acaoGasto', g === null ? 'Nenhum' : fmtBRL.format(g) + '/ano');
+      set('acaoGastoSub', g === null ? 'O patrimônio não cobre as dívidas restantes.'
+        : fmtBRL.format(g / 12) + '/mês. Você informou ' + fmtBRL.format(s.gastoAnual / 12) + '/mês.');
+
+      const cap = capitalAteHorizonte(s, s.retorno);
+      set('acaoCapitalTit', 'Capital para durar até os ' + s.horizonte + ' anos');
+      set('acaoCapital', fmtBRL.format(cap));
+      set('acaoCapitalSub', 'Com retorno real de ' + fmtNum1.format(s.retorno * 100) + '%. Patrimônio projetado: ' + fmtBRL.format(mSel.pat) + '.');
+
+      document.getElementById('acaoDuracao').innerHTML = [0.03, 0.04, 0.05].map(ret => {
+        const d = simulateLongevity(s, ret).depletedAge;
+        return '<span class="block">' + Math.round(ret * 100) + '%: ' + (d === null ? 'passa dos ' + s.horizonte + ' anos' : 'acaba aos ' + d + ' anos') + '</span>';
+      }).join('');
+    }
+
+    // Sem estes campos, qualquer resultado seria enganoso
+    function camposFaltantes(s) {
+      const vazio = id => !Number.isFinite(parseFloat(document.getElementById(id).value));
+      return [
+        vazio('inIdadeTitular') && 'Idade atual',
+        s.modoCasal && vazio('inIdadeSegunda') && 'Idade atual da segunda pessoa',
+        vazio('inIdadeAlvo') && 'Idade em que pretende parar',
+        s.gastoAnual <= 0 && 'Gasto anual na aposentadoria'
+      ].filter(Boolean);
+    }
+
+    function atualizarEquivalentes(s) {
+      const eq = { Patrimonio: s.patrimonio, Aporte: s.aporte, GastoAnual: s.gastoAnual, SaudeAnual: s.saudeAnual, DividaAnual: s.dividaAnual };
+      Object.entries(eq).forEach(([k, v]) => {
+        document.getElementById('fmt' + k).textContent = fmtBRL.format(v) + (k === 'Patrimonio' ? '' : ' por ano, ' + fmtBRL.format(v / 12) + ' por mês');
+      });
+    }
+
+    function mostrarReferenciaInss() {
+      const p = INSS_REF.proximo;
+      const ano = new Date().getFullYear();
+      document.getElementById('inssReferencia').textContent = 'Referência ' + INSS_REF.ano + ': piso ' + fmtBRLDec.format(INSS_REF.piso) + ' e teto ' + fmtBRLDec.format(INSS_REF.teto) + ' (' + INSS_REF.ato + ').' +
+        (p ? ' Piso de ' + p.ano + ': ' + fmtBRLDec.format(p.piso) + ' (' + p.ato + ').' : '');
+      const el = document.getElementById('avisoInss');
+      el.hidden = ano <= INSS_REF.ano;
+      el.textContent = 'O teto exibido é de ' + INSS_REF.ano + '. Confira o valor de ' + ano + ' em gov.br/inss.';
+      document.getElementById('slInssTitular').max = document.getElementById('slInssSegunda').max = INSS_REF.teto;
+    }
+
+    // Barra do celular e premissas do relatório impresso
+    function updateApoio(s, mSel) {
+      document.getElementById('barraStatus').textContent = document.getElementById('kpiStatusBadge').textContent + ', régua ' + Math.round(s.rate * 100) + '%';
+      document.getElementById('barraValor').textContent = (mSel.diff >= 0 ? '+' : '') + fmtBRL.format(mSel.diff);
+
+      const linhas = [
+        ['Planejamento', s.modoCasal ? 'Casal' : 'Individual'],
+        ['Idade atual', s.idadeTitular + ' anos'],
+        s.modoCasal && ['Idade da segunda pessoa', s.idadeSegunda + ' anos'],
+        ['Idade alvo', s.idadeAlvo + ' anos'],
+        ['Horizonte', s.horizonte + ' anos'],
+        ['Patrimônio investido', fmtBRL.format(s.patrimonio)],
+        ['Aporte anual', fmtBRL.format(s.aporte)],
+        ['Retorno real líquido', fmtNum1.format(s.retorno * 100) + '% a.a.'],
+        ['Régua', Math.round(s.rate * 100) + '% a.a.'],
+        ['Gasto anual', fmtBRL.format(s.gastoAnual)],
+        ['Plano de saúde (incluído)', fmtBRL.format(s.saudeAnual) + '/ano'],
+        ['Dívidas', s.dividaAnual === 0 ? 'Nenhuma' : fmtBRL.format(s.dividaAnual) + '/ano, ' + (s.dividaPerpetua ? 'permanentes' : 'por ' + s.dividaAnos + (s.dividaAnos === 1 ? ' ano' : ' anos'))],
+        ['INSS da pessoa principal', fmtBRLDec.format(s.inssTitular) + '/mês aos ' + s.idadeInssTitular + ' anos'],
+        s.modoCasal && ['INSS da segunda pessoa', fmtBRLDec.format(s.inssSegunda) + '/mês aos ' + s.idadeInssSegunda + ' anos'],
+        ['Outras rendas', fmtBRLDec.format(s.outraRenda) + '/mês aos ' + s.idadeOutraRenda + ' anos'],
+        ['13º do INSS', s.incluirDecimo ? 'Sim' : 'Não'],
+        ['Folga de 10%', s.incluirFolga ? 'Sim' : 'Não']
+      ].filter(Boolean);
+      document.getElementById('premissasLista').innerHTML = linhas.map(([k, v]) => '<p>' + k + ': <strong>' + v + '</strong></p>').join('');
+      document.getElementById('premissasData').textContent = 'Simulação de ' + new Date().toLocaleDateString('pt-BR') + ', em reais de hoje.';
+    }
+
+    function updateDiagnostico(s, mSel, cSel) {
       const el = document.getElementById('diagnosticoTexto');
       const ratePct = Math.round(s.rate * 100);
       const regra300Val = (mSel.buracoAnual / 12) * 300;
       const faixa59Txt = s.idadeTitular < 59
-        ? 'Como a pessoa principal tem ' + s.idadeTitular + ' anos, ainda deve prever o último reajuste por faixa etária aos 59 anos no plano de saúde (além dos reajustes anuais financeiros e de sinistralidade).'
-        : 'Como a pessoa principal já tem ' + s.idadeTitular + ' anos, não há mais reajuste por faixa etária após os 59 anos, mas os reajustes anuais financeiros e de sinistralidade continuam ocorrendo.';
+        ? 'Como a pessoa principal tem ' + s.idadeTitular + ' anos, preveja reajustes por faixa etária no plano de saúde. Em contratos firmados a partir de 2004, o último ocorre aos 59 anos. Os reajustes anuais continuam depois disso.'
+        : 'Como a pessoa principal já tem ' + s.idadeTitular + ' anos, contratos firmados a partir de 2004 não têm novo reajuste por faixa etária. Contratos anteriores exigem conferência. Os reajustes anuais continuam.';
 
       let statusPara = '';
       if (mSel.diff >= 0) {
@@ -1049,18 +1394,36 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       }
 
       const buracoPara = mSel.buracoAnual === 0
-        ? `<p><strong>Efeito do INSS:</strong> com as estimativas atuais, a renda anual considerada do INSS (${fmtBRL.format(mSel.pisoEsposa + mSel.pisoTitular)}/ano) cobre integralmente o gasto permanente de ${fmtBRL.format(mSel.gastoPermanente)}/ano após o início dos benefícios considerados. A necessidade patrimonial concentra-se na ponte até os benefícios (${fmtBRL.format(mSel.ponte)}) e nas dívidas finitas (${fmtBRL.format(mSel.dividaFinita)}).</p>`
-        : `<p><strong>Regra dos 300 e buraco mensal:</strong> após o início dos benefícios considerados do INSS, o buraco anual é de <strong>${fmtBRL.format(mSel.buracoAnual)}</strong> (${fmtBRL.format(mSel.buracoAnual / 12)}/mês). Pela Regra dos 300 (equivalente à régua de 4% a.a.), apenas o núcleo exigiria <strong>${fmtBRL.format(regra300Val)}</strong>, antes de somar folga de 10%, ponte do INSS e dívidas finitas.</p>`;
+        ? `<p><strong>Efeito das rendas:</strong> com as estimativas atuais, INSS e outras rendas (${fmtBRL.format(mSel.rendaTotal)}/ano) cobrem integralmente o gasto permanente de ${fmtBRL.format(mSel.gastoPermanente)}/ano depois que todas começam. A necessidade patrimonial concentra-se na ponte até as rendas (${fmtBRL.format(mSel.ponte)}) e nas dívidas finitas (${fmtBRL.format(mSel.dividaFinita)}).</p>`
+        : `<p><strong>Regra dos 300 e buraco mensal:</strong> com INSS e outras rendas ativos, o buraco anual é de <strong>${fmtBRL.format(mSel.buracoAnual)}</strong> (${fmtBRL.format(mSel.buracoAnual / 12)}/mês). Pela Regra dos 300 (equivalente à régua de 4% a.a.), apenas o núcleo exigiria <strong>${fmtBRL.format(regra300Val)}</strong>, antes de somar folga de 10%, ponte e dívidas finitas.</p>`;
 
       const saudePara = `<p><strong>Plano de saúde e permanência empresarial:</strong> ${faixa59Txt} Caso a pessoa tenha contribuído para plano de saúde empresarial, é necessário verificar as condições de permanência. Em determinadas situações, o art. 31 da Lei 9.656/1998 pode ser aplicável. Confirme os requisitos e prazos com a operadora e fontes oficiais.</p>`;
 
-      el.innerHTML = statusPara + buracoPara + saudePara;
+      const cap = capitalAteHorizonte(s, s.retorno);
+      const dura = mSel.pat >= cap;
+      let confrontoPara = '';
+      if (dura !== (mSel.diff >= 0)) {
+        confrontoPara = dura
+          ? `<p><strong>Leitura conjunta:</strong> o patrimônio fica abaixo da Linha, mas pagaria as despesas até os ${s.horizonte} anos com retorno real constante de ${fmtNum1.format(s.retorno * 100)}% a.a. A diferença ocorre porque a Linha busca renda sem prazo para acabar, enquanto o teste de longevidade consome o patrimônio.</p>`
+          : `<p><strong>Atenção:</strong> o patrimônio supera a Linha, mas não duraria até os ${s.horizonte} anos com retorno real constante de ${fmtNum1.format(s.retorno * 100)}% a.a. A régua escolhida é otimista para esse retorno.</p>`;
+      }
+
+      el.innerHTML = statusPara + confrontoPara + buracoPara + saudePara;
     }
 
     // =========================================================================
     // GRÁFICOS DINÂMICOS (CHART.JS)
     // =========================================================================
-    function updateCharts(s, m3, m4, m5, mSel) {
+    function updateCharts(s, m3, m4, m5) {
+      if (typeof Chart === 'undefined') {
+        document.querySelectorAll('canvas').forEach(c => {
+          c.parentElement.innerHTML = '<p class="text-sm text-slate-600">Gráfico indisponível. Verifique a conexão com a internet e recarregue a página.</p>';
+        });
+        return;
+      }
+      if (!document.getElementById('chartTrajetoria')) return;
+      Chart.defaults.animation = false;
+
       // 1. Trajetória: Patrimônio vs Linhas (idade atual até 70)
       const ages = [];
       const arrPat = [], arrL3 = [], arrL4 = [], arrL5 = [];
@@ -1169,7 +1532,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
               backgroundColor: '#64748b'
             },
             {
-              label: 'Ponte do INSS',
+              label: 'Ponte até as rendas',
               data: [m3.ponte, m4.ponte, m5.ponte],
               backgroundColor: '#d97706'
             },
@@ -1258,32 +1621,14 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       });
 
       // 4. Sensibilidade (impacto na folga patrimonial diff = pat - linha)
-      const baseDiff = mSel.diff;
-      const sCorte = { ...s, gastoAnual: Math.max(0, s.gastoAnual - 12000) };
-      const sInssCedo = { ...s, idadeInssTitular: Math.max(55, s.idadeInssTitular - 5) };
-      const sAporteMais = { ...s, aporte: s.aporte + 50000 };
-      const sAporteMenos = { ...s, aporte: Math.max(0, s.aporte - 50000) };
-      const sAdiar2 = { ...s, idadeAlvo: Math.min(68, s.idadeAlvo + 2) };
-
-      const impacts = [
-        computeMetricsAtAge(sCorte, s.idadeAlvo, s.rate).diff - baseDiff,
-        computeMetricsAtAge(sInssCedo, s.idadeAlvo, s.rate).diff - baseDiff,
-        computeMetricsAtAge(sAporteMais, s.idadeAlvo, s.rate).diff - baseDiff,
-        computeMetricsAtAge(sAporteMenos, s.idadeAlvo, s.rate).diff - baseDiff,
-        computeMetricsAtAge(sAdiar2, sAdiar2.idadeAlvo, s.rate).diff - baseDiff
-      ];
+      const cenarios = cenariosSensibilidade(s);
+      const impacts = cenarios.map(c => c.impacto);
 
       if (chartSensibilidade) chartSensibilidade.destroy();
       chartSensibilidade = new Chart(document.getElementById('chartSensibilidade'), {
         type: 'bar',
         data: {
-          labels: [
-            'Cortar R$ 1.000/mês no gasto',
-            'Antecipar INSS principal em 5 anos',
-            'Aumentar aporte em R$ 50 mil/ano',
-            'Reduzir aporte em R$ 50 mil/ano',
-            'Adiar aposentadoria em +2 anos'
-          ],
+          labels: cenarios.map(c => c.rotulo),
           datasets: [{
             label: 'Impacto na folga (R$)',
             data: impacts,
@@ -1320,51 +1665,109 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
     // =========================================================================
     // SINCRONIZAÇÃO DE CONTROLES E EVENTOS
     // =========================================================================
+    function mostrarAviso(texto) {
+      const el = document.getElementById('avisoCampos');
+      el.textContent = texto;
+      el.hidden = !texto;
+    }
+
+    // A idade alvo nunca fica abaixo da idade atual
+    function ajustarIdadeAlvo() {
+      const { idadeTitular } = getState();
+      if (document.getElementById('inIdadeTitular').value === '') return;
+      const inp = document.getElementById('inIdadeAlvo');
+      const sl = document.getElementById('slIdadeAlvo');
+      inp.min = sl.min = idadeTitular;
+      if (parseFloat(inp.value) < idadeTitular) inp.value = idadeTitular;
+      if (inp.value !== '') sl.value = inp.value;
+    }
+
+    function marcarEditado(inputId) {
+      document.getElementById('avisoExemplo').hidden = true;
+      pintarExemplos(null);
+      if (inssZeroed && inputId.startsWith('inInss')) {
+        inssZeroed = false;
+        document.getElementById('btnZeroInss').textContent = 'Testar sem INSS (R$ 0)';
+      }
+    }
+
     function bindPair(inputId, sliderId) {
       const inp = document.getElementById(inputId);
       const sl = document.getElementById(sliderId);
+      const rotulo = document.querySelector('label[for="' + inputId + '"]').textContent.trim();
+      sl.setAttribute('aria-label', rotulo);
+      inp.addEventListener('focus', () => inp.select());
+      // Durante a digitação o campo não é reescrito. A correção ocorre ao sair dele.
       inp.addEventListener('input', () => {
         sl.value = inp.value;
+        marcarEditado(inputId);
+        updateUI();
+      });
+      inp.addEventListener('change', () => {
+        const v = parseFloat(inp.value);
+        const min = parseFloat(inp.min), max = parseFloat(inp.max);
+        let aviso = '';
+        if (!Number.isFinite(v)) {
+          inp.value = inp.defaultValue;
+          if (inp.value !== '') aviso = rotulo + ': campo vazio, voltou para ' + inp.value + '.';
+        } else if (v < min || v > max) {
+          inp.value = v < min ? min : max;
+          aviso = rotulo + ': o limite é de ' + min.toLocaleString('pt-BR') + ' a ' + max.toLocaleString('pt-BR') + '. Valor ajustado para ' + Number(inp.value).toLocaleString('pt-BR') + '.';
+        }
+        sl.value = inp.value === '' ? sl.min : inp.value;
+        ajustarIdadeAlvo();
+        const saude = parseFloat(document.getElementById('inSaudeAnual').value);
+        const gasto = parseFloat(document.getElementById('inGastoAnual').value);
+        if (!aviso && saude > gasto) aviso = 'O plano de saúde é maior que o gasto total. O cálculo considera apenas o gasto total.';
+        if (!aviso && inputId.startsWith('inInss') && v > INSS_REF.teto) aviso = 'Valor acima do teto do INSS de ' + INSS_REF.ano + ' (' + fmtBRLDec.format(INSS_REF.teto) + '). Confira a estimativa.';
+        mostrarAviso(aviso);
         updateUI();
       });
       sl.addEventListener('input', () => {
         inp.value = sl.value;
+        marcarEditado(inputId);
+        if (inputId === 'inIdadeTitular') ajustarIdadeAlvo();
+        mostrarAviso('');
         updateUI();
       });
     }
 
-    function applyPreset(key) {
-      const p = PRESETS[key];
-      if (!p) return;
-      document.getElementById('inGastoAnual').value = p.gastoAnual;
-      document.getElementById('slGastoAnual').value = p.gastoAnual;
-      document.getElementById('inSaudeAnual').value = p.saudeAnual;
-      document.getElementById('slSaudeAnual').value = p.saudeAnual;
-      document.getElementById('inDividaAnual').value = p.dividaAnual;
-      document.getElementById('slDividaAnual').value = p.dividaAnual;
-      document.getElementById('inDividaAnos').value = p.dividaAnos;
-      document.getElementById('slDividaAnos').value = p.dividaAnos;
-      document.getElementById('chkDividaPerpetua').checked = p.dividaPerpetua;
-      document.getElementById('inInssEsposa').value = p.inssEsposa;
-      document.getElementById('slInssEsposa').value = p.inssEsposa;
-      document.getElementById('inInssTitular').value = p.inssTitular;
-      document.getElementById('slInssTitular').value = p.inssTitular;
-      inssZeroed = false;
-      document.getElementById('btnZeroInss').textContent = 'Testar sem INSS (R$ 0)';
-
+    function pintarExemplos(key) {
       document.querySelectorAll('.preset-btn').forEach(btn => {
         const active = btn.dataset.preset === key;
+        btn.setAttribute('aria-pressed', active);
         btn.className = active
           ? 'preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-amber-600 text-white border-amber-700 shadow-sm'
           : 'preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-amber-900 border-amber-300 hover:bg-amber-100';
       });
+    }
+
+    function preencher(p) {
+      document.querySelector('input[name="tipoPlanejamento"][value="' + (p.casal ? 'casal' : 'individual') + '"]').checked = true;
+      Object.keys(p).filter(k => k !== 'casal').forEach(k => {
+        const inp = document.getElementById('in' + k);
+        const sl = document.getElementById('sl' + k);
+        inp.value = p[k];
+        sl.value = p[k] === '' ? sl.min : p[k];
+      });
+      document.getElementById('chkDividaPerpetua').checked = false;
+      inssZeroed = false;
+      document.getElementById('btnZeroInss').textContent = 'Testar sem INSS (R$ 0)';
+      mostrarAviso('');
+      ajustarIdadeAlvo();
+    }
+
+    function applyPreset(key) {
+      preencher(PRESETS[key]);
+      pintarExemplos(key);
+      document.getElementById('avisoExemplo').hidden = false;
       updateUI();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('input[name="tipoPlanejamento"]').forEach(el => el.addEventListener('change', updateUI));
       bindPair('inIdadeTitular', 'slIdadeTitular');
-      bindPair('inIdadeEsposa', 'slIdadeEsposa');
+      bindPair('inIdadeSegunda', 'slIdadeSegunda');
       bindPair('inIdadeAlvo', 'slIdadeAlvo');
       bindPair('inHorizonte', 'slHorizonte');
       bindPair('inPatrimonio', 'slPatrimonio');
@@ -1374,10 +1777,12 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       bindPair('inSaudeAnual', 'slSaudeAnual');
       bindPair('inDividaAnual', 'slDividaAnual');
       bindPair('inDividaAnos', 'slDividaAnos');
-      bindPair('inInssEsposa', 'slInssEsposa');
-      bindPair('inIdadeInssEsposa', 'slIdadeInssEsposa');
+      bindPair('inInssSegunda', 'slInssSegunda');
+      bindPair('inIdadeInssSegunda', 'slIdadeInssSegunda');
       bindPair('inInssTitular', 'slInssTitular');
       bindPair('inIdadeInssTitular', 'slIdadeInssTitular');
+      bindPair('inOutraRenda', 'slOutraRenda');
+      bindPair('inIdadeOutraRenda', 'slIdadeOutraRenda');
 
       ['chkDividaPerpetua', 'chkDecimo', 'chkFolga'].forEach(id => {
         document.getElementById(id).addEventListener('change', updateUI);
@@ -1392,6 +1797,7 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
           selectedRate = parseFloat(btn.dataset.rate);
           document.querySelectorAll('.rate-btn').forEach(b => {
             const active = parseFloat(b.dataset.rate) === selectedRate;
+            b.setAttribute('aria-pressed', active);
             if (active) {
               const colorClass = selectedRate === 0.03 ? 'bg-rose-600 border-rose-700' : (selectedRate === 0.05 ? 'bg-emerald-600 border-emerald-700' : 'bg-blue-600 border-blue-700');
               b.className = 'rate-btn py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer text-white shadow-sm ' + colorClass;
@@ -1406,17 +1812,17 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
       document.getElementById('btnZeroInss').addEventListener('click', () => {
         const btn = document.getElementById('btnZeroInss');
         if (!inssZeroed) {
-          savedInss.esposa = parseFloat(document.getElementById('inInssEsposa').value) || 0;
+          savedInss.segunda = parseFloat(document.getElementById('inInssSegunda').value) || 0;
           savedInss.titular = parseFloat(document.getElementById('inInssTitular').value) || 0;
-          document.getElementById('inInssEsposa').value = 0;
-          document.getElementById('slInssEsposa').value = 0;
+          document.getElementById('inInssSegunda').value = 0;
+          document.getElementById('slInssSegunda').value = 0;
           document.getElementById('inInssTitular').value = 0;
           document.getElementById('slInssTitular').value = 0;
           btn.textContent = 'Restaurar INSS';
           inssZeroed = true;
         } else {
-          document.getElementById('inInssEsposa').value = savedInss.esposa;
-          document.getElementById('slInssEsposa').value = savedInss.esposa;
+          document.getElementById('inInssSegunda').value = savedInss.segunda;
+          document.getElementById('slInssSegunda').value = savedInss.segunda;
           document.getElementById('inInssTitular').value = savedInss.titular;
           document.getElementById('slInssTitular').value = savedInss.titular;
           btn.textContent = 'Testar sem INSS (R$ 0)';
@@ -1435,10 +1841,42 @@ Escolha um exemplo de despesas para preencher os campos automaticamente. Os resu
 
       // Recolher controles no mobile
       document.getElementById('toggleControlsMobile').addEventListener('click', () => {
-        document.getElementById('controlsContainer').classList.toggle('hidden');
+        const oculto = document.getElementById('controlsContainer').classList.toggle('hidden');
+        document.getElementById('toggleControlsMobile').setAttribute('aria-expanded', !oculto);
       });
 
+      // Manual de uso
+      document.querySelectorAll('.btn-manual').forEach(btn => btn.addEventListener('click', () => {
+        const manual = document.getElementById('manual');
+        manual.hidden = !manual.hidden;
+        document.getElementById('btnManual').setAttribute('aria-expanded', !manual.hidden);
+        (manual.hidden ? document.getElementById('btnManual') : manual).focus();
+      }));
+
+      // Barra de resumo: some quando os resultados estão na tela. Não se aplica dentro de iframe.
+      if (window.self === window.top) {
+        const barra = document.getElementById('barraResumo');
+        new IntersectionObserver(([e]) => {
+          barra.hidden = e.isIntersecting;
+          barra.style.display = e.isIntersecting ? 'none' : '';
+        }).observe(document.getElementById('resultados'));
+        document.getElementById('barraBotao').addEventListener('click', () => {
+          document.getElementById('resultados').scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+
       // Inicializa tudo
+      document.getElementById('btnZerar').addEventListener('click', () => {
+        preencher(ZERADO);
+        pintarExemplos(null);
+        document.getElementById('avisoExemplo').hidden = true;
+        updateUI();
+      });
+      mostrarReferenciaInss();
+      pintarExemplos(null);
+      preencher(ZERADO); // navegadores podem restaurar valores antigos ao recarregar
+      document.querySelectorAll('.rate-btn').forEach(b => b.setAttribute('aria-pressed', parseFloat(b.dataset.rate) === selectedRate));
+      ajustarIdadeAlvo();
       updateUI();
     });
   </script>

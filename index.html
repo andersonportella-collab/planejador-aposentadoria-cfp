@@ -168,28 +168,33 @@
           </div>
           <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
             <span class="font-semibold text-amber-950">Comparação de cenários:</span>
-Utilize os três cenários ao lado para comparar instantaneamente os resultados da simulação.
+Escolha um exemplo de despesas para preencher os campos automaticamente. Os resultados serão recalculados conforme a régua selecionada.
           </div>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0 no-print" id="presetButtons">
           <button type="button" data-preset="literal"
             class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-amber-600 text-white border-amber-700 shadow-sm">
-            Literal informado (R$ 26 mil/ano)
+            Exemplo A · R$ 26 mil/ano
           </button>
           <button type="button" data-preset="hip10x"
             class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-amber-900 border-amber-300 hover:bg-amber-100">
-            Hipótese 10x (R$ 260 mil/ano)
+            Exemplo B · R$ 260 mil/ano
           </button>
           <button type="button" data-preset="hipMensal"
             class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-amber-900 border-amber-300 hover:bg-amber-100">
-            Hipótese mensal (R$ 312 mil/ano)
+            Exemplo C · R$ 312 mil/ano
           </button>
         </div>
+        </div>
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-amber-950" aria-label="Explicação dos cenários">
+          <p class="rounded-lg border border-amber-200 bg-white/80 px-3 py-2"><strong>Exemplo A:</strong> orçamento de R$ 26 mil por ano (aprox. R$ 2.167/mês), incluindo R$ 9.600/ano de plano de saúde.</p>
+          <p class="rounded-lg border border-amber-200 bg-white/80 px-3 py-2"><strong>Exemplo B:</strong> orçamento de R$ 260 mil por ano (aprox. R$ 21.667/mês), incluindo R$ 96 mil/ano de plano de saúde.</p>
+          <p class="rounded-lg border border-amber-200 bg-white/80 px-3 py-2"><strong>Exemplo C:</strong> orçamento de R$ 312 mil por ano (R$ 26 mil/mês), incluindo R$ 115.200/ano de plano de saúde.</p>
+        </div>
+        <p class="mt-2 text-xs text-amber-900">Os três exemplos também definem dívida de R$ 25 mil/ano por 5 anos e INSS hipotético de R$ 3.500/mês para a pessoa principal e R$ 1.621/mês para a segunda pessoa (considerada somente no modo Casal). Patrimônio, aportes e retorno não são alterados. Personalize os campos para sua situação real. <strong>Saldo negativo</strong> significa que o patrimônio projetado é inferior ao capital exigido pela régua escolhida, não que o patrimônio seja negativo.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- Conteúdo Principal -->
+    </section>
+    <!-- Conteúdo Principal -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 print-full">
     <div class="flex flex-col lg:flex-row gap-6 items-start">
 
@@ -908,7 +913,8 @@ Utilize os três cenários ao lado para comparar instantaneamente os resultados 
     // =========================================================================
     function updateUI() {
       const s = getState();
-
+      document.querySelectorAll('.campo-segunda-pessoa').forEach(el => { el.hidden = !s.modoCasal; });
+      document.getElementById('modoAtivo').textContent = s.modoCasal ? 'Casal' : 'Individual';
       // Sincroniza limites dinâmicos da idade alvo
       const inAlvo = document.getElementById('inIdadeAlvo');
       const slAlvo = document.getElementById('slIdadeAlvo');

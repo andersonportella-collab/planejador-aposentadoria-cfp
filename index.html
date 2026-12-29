@@ -91,6 +91,7 @@
 
     /* Print optimization for clean PDF export */
     @media print {
+      [hidden] { display: none !important; }
       body {
         background: #ffffff !important;
         font-size: 11px !important;
@@ -207,6 +208,15 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
             <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Reais de hoje</span>
           </div>
 
+            <!-- Escopo do planejamento -->
+            <fieldset class="space-y-2 rounded-xl bg-blue-50 border border-blue-100 p-3">
+              <legend class="text-xs font-bold text-slate-800 px-1">Tipo de planejamento</legend>
+              <div class="flex flex-wrap gap-4 text-sm text-slate-800">
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="tipoPlanejamento" value="individual" checked> Individual</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="tipoPlanejamento" value="casal"> Casal</label>
+              </div>
+              <p class="text-[11px] text-slate-600">Informe patrimônio, despesas e aportes somente das pessoas incluídas na simulação.</p>
+            </fieldset>
           <!-- Seletor de Régua Principal -->
           <div class="space-y-2">
             <label class="text-xs font-semibold text-slate-700">Régua principal de status</label>
@@ -229,16 +239,16 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
 
             <div>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inIdadeTitular">Idade atual do titular</label>
+                <label class="text-xs font-medium text-slate-700" for="inIdadeTitular">Idade atual da pessoa principal</label>
                 <input id="inIdadeTitular" type="number" min="35" max="65" step="1" value="52"
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
               <input id="slIdadeTitular" type="range" min="35" max="65" step="1" value="52" class="w-full">
             </div>
 
-            <div>
+            <div class="campo-segunda-pessoa" hidden>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inIdadeEsposa">Idade atual da esposa</label>
+                <label class="text-xs font-medium text-slate-700" for="inIdadeEsposa">Idade atual da segunda pessoa</label>
                 <input id="inIdadeEsposa" type="number" min="35" max="75" step="1" value="63"
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
@@ -247,7 +257,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
 
             <div>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inIdadeAlvo">Idade alvo de parada (titular)</label>
+                <label class="text-xs font-medium text-slate-700" for="inIdadeAlvo">Idade alvo de parada (pessoa principal)</label>
                 <input id="inIdadeAlvo" type="number" min="52" max="68" step="1" value="60"
                   class="w-16 text-right text-xs font-semibold text-blue-700 border border-blue-200 bg-blue-50/40 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
@@ -360,18 +370,18 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
               Referência 2026: piso R$ 1.621,00 e teto R$ 8.475,55 (Portaria Interministerial MPS/MF nº 13/2026).
             </p>
 
-            <div>
+            <div class="campo-segunda-pessoa" hidden>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inInssEsposa">INSS esposa (R$/mês)</label>
+                <label class="text-xs font-medium text-slate-700" for="inInssEsposa">INSS segunda pessoa (R$/mês)</label>
                 <input id="inInssEsposa" type="number" min="0" max="8475.55" step="100" value="1621"
                   class="w-24 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
               <input id="slInssEsposa" type="range" min="0" max="8475.55" step="50" value="1621" class="w-full">
             </div>
 
-            <div>
+            <div class="campo-segunda-pessoa" hidden>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inIdadeInssEsposa">Início INSS esposa (idade)</label>
+                <label class="text-xs font-medium text-slate-700" for="inIdadeInssEsposa">Início INSS segunda pessoa (idade)</label>
                 <input id="inIdadeInssEsposa" type="number" min="55" max="75" step="1" value="63"
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
@@ -380,7 +390,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
 
             <div>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inInssTitular">INSS titular (R$/mês)</label>
+                <label class="text-xs font-medium text-slate-700" for="inInssTitular">INSS pessoa principal (R$/mês)</label>
                 <input id="inInssTitular" type="number" min="0" max="8475.55" step="100" value="3500"
                   class="w-24 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
@@ -389,7 +399,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
 
             <div>
               <div class="flex justify-between items-center mb-1">
-                <label class="text-xs font-medium text-slate-700" for="inIdadeInssTitular">Início INSS titular (idade)</label>
+                <label class="text-xs font-medium text-slate-700" for="inIdadeInssTitular">Início INSS pessoa principal (idade)</label>
                 <input id="inIdadeInssTitular" type="number" min="55" max="68" step="1" value="65"
                   class="w-16 text-right text-xs font-semibold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
@@ -445,7 +455,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
           <div class="card-exec p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Buraco Anual Pós-INSS</span>
-              <span class="text-[11px] font-medium text-slate-400">Após ambos iniciarem</span>
+              <span class="text-[11px] font-medium text-slate-400">Após início dos benefícios</span>
             </div>
             <div id="kpiBuracoAnual" class="text-2xl font-extrabold text-slate-900 tracking-tight">R$ 0</div>
             <p id="kpiBuracoMensal" class="text-xs text-slate-500 mt-1">Equivalente mensal: R$ 0/mês</p>
@@ -560,7 +570,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
               <p class="text-xs text-slate-500">Análise automática atualizada em tempo real conforme os parâmetros informados.</p>
             </div>
             <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto">
-              Hipóteses de retirada &amp; Ponte do INSS
+              <span id="modoAtivo">Individual</span> · Hipóteses de retirada &amp; Ponte do INSS
             </span>
           </div>
 
@@ -754,6 +764,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
     // LEITURA DOS PARÂMETROS DA INTERFACE
     // =========================================================================
     function getState() {
+      const modoCasal = document.querySelector('input[name="tipoPlanejamento"]:checked').value === 'casal';
       const idadeTitular = Math.max(35, Math.min(65, parseInt(document.getElementById('inIdadeTitular').value, 10) || 52));
       const idadeEsposa = Math.max(35, Math.min(75, parseInt(document.getElementById('inIdadeEsposa').value, 10) || 63));
       const idadeAlvo = Math.max(idadeTitular, Math.min(68, parseInt(document.getElementById('inIdadeAlvo').value, 10) || 60));
@@ -771,7 +782,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
       const dividaPerpetua = document.getElementById('chkDividaPerpetua').checked;
       const dividaAnos = Math.max(1, Math.min(30, parseInt(document.getElementById('inDividaAnos').value, 10) || 5));
 
-      const inssEsposa = Math.max(0, Math.min(8475.55, parseFloat(document.getElementById('inInssEsposa').value) || 0));
+      const inssEsposa = modoCasal ? Math.max(0, Math.min(8475.55, parseFloat(document.getElementById('inInssEsposa').value) || 0)) : 0;
       const idadeInssEsposa = Math.max(idadeEsposa, Math.min(75, parseInt(document.getElementById('inIdadeInssEsposa').value, 10) || 63));
       const inssTitular = Math.max(0, Math.min(8475.55, parseFloat(document.getElementById('inInssTitular').value) || 0));
       const idadeInssTitular = Math.max(55, Math.min(68, parseInt(document.getElementById('inIdadeInssTitular').value, 10) || 65));
@@ -780,7 +791,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
       const incluirFolga = document.getElementById('chkFolga').checked;
 
       return {
-        idadeTitular, idadeEsposa, idadeAlvo, horizonte,
+        modoCasal, idadeTitular, idadeEsposa, idadeAlvo, horizonte,
         patrimonio, aporte, retorno,
         gastoAnual, saudeAnual, dividaAnual, dividaPerpetua, dividaAnos,
         inssEsposa, idadeInssEsposa, inssTitular, idadeInssTitular,
@@ -805,7 +816,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
       // Ponte do INSS ano a ano limitada ao déficit efetivamente necessário
       const maxWaitYears = Math.max(
         0,
-        Math.max(s.idadeInssTitular - t, s.idadeInssEsposa - idadeEsposaNaParada)
+        Math.max(s.idadeInssTitular - t, s.modoCasal ? s.idadeInssEsposa - idadeEsposaNaParada : 0)
       );
       let ponte = 0;
       for (let k = 0; k < maxWaitYears; k++) {
@@ -1020,8 +1031,8 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
       const ratePct = Math.round(s.rate * 100);
       const regra300Val = (mSel.buracoAnual / 12) * 300;
       const faixa59Txt = s.idadeTitular < 59
-        ? 'Como o titular tem ' + s.idadeTitular + ' anos, ainda deve prever o último reajuste por faixa etária aos 59 anos no plano de saúde (além dos reajustes anuais financeiros e de sinistralidade).'
-        : 'Como o titular já tem ' + s.idadeTitular + ' anos, não há mais reajuste por faixa etária após os 59 anos, mas os reajustes anuais financeiros e de sinistralidade continuam ocorrendo.';
+        ? 'Como a pessoa principal tem ' + s.idadeTitular + ' anos, ainda deve prever o último reajuste por faixa etária aos 59 anos no plano de saúde (além dos reajustes anuais financeiros e de sinistralidade).'
+        : 'Como a pessoa principal já tem ' + s.idadeTitular + ' anos, não há mais reajuste por faixa etária após os 59 anos, mas os reajustes anuais financeiros e de sinistralidade continuam ocorrendo.';
 
       let statusPara = '';
       if (mSel.diff >= 0) {
@@ -1032,10 +1043,10 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
       }
 
       const buracoPara = mSel.buracoAnual === 0
-        ? `<p><strong>Efeito do INSS:</strong> com as estimativas atuais, a renda anual combinada do INSS (${fmtBRL.format(mSel.pisoEsposa + mSel.pisoTitular)}/ano) cobre integralmente o gasto permanente de ${fmtBRL.format(mSel.gastoPermanente)}/ano após ambos os benefícios iniciarem. A necessidade patrimonial concentra-se na ponte até os benefícios (${fmtBRL.format(mSel.ponte)}) e nas dívidas finitas (${fmtBRL.format(mSel.dividaFinita)}).</p>`
-        : `<p><strong>Regra dos 300 e buraco mensal:</strong> após o início dos dois benefícios do INSS, o buraco anual é de <strong>${fmtBRL.format(mSel.buracoAnual)}</strong> (${fmtBRL.format(mSel.buracoAnual / 12)}/mês). Pela Regra dos 300 (equivalente à régua de 4% a.a.), apenas o núcleo exigiria <strong>${fmtBRL.format(regra300Val)}</strong>, antes de somar folga de 10%, ponte do INSS e dívidas finitas.</p>`;
+        ? `<p><strong>Efeito do INSS:</strong> com as estimativas atuais, a renda anual considerada do INSS (${fmtBRL.format(mSel.pisoEsposa + mSel.pisoTitular)}/ano) cobre integralmente o gasto permanente de ${fmtBRL.format(mSel.gastoPermanente)}/ano após o início dos benefícios considerados. A necessidade patrimonial concentra-se na ponte até os benefícios (${fmtBRL.format(mSel.ponte)}) e nas dívidas finitas (${fmtBRL.format(mSel.dividaFinita)}).</p>`
+        : `<p><strong>Regra dos 300 e buraco mensal:</strong> após o início dos benefícios considerados do INSS, o buraco anual é de <strong>${fmtBRL.format(mSel.buracoAnual)}</strong> (${fmtBRL.format(mSel.buracoAnual / 12)}/mês). Pela Regra dos 300 (equivalente à régua de 4% a.a.), apenas o núcleo exigiria <strong>${fmtBRL.format(regra300Val)}</strong>, antes de somar folga de 10%, ponte do INSS e dívidas finitas.</p>`;
 
-      const saudePara = `<p><strong>Plano de saúde e permanência empresarial:</strong> ${faixa59Txt} Caso o casal possua 10 anos ou mais de contribuição mensal no plano empresarial, o art. 31 da Lei 9.656/1998 assegura o direito de permanência por prazo indeterminado mediante pagamento integral, desde que formalizado em até 30 dias após a comunicação do empregador.</p>`;
+      const saudePara = `<p><strong>Plano de saúde e permanência empresarial:</strong> ${faixa59Txt} Caso a pessoa tenha contribuído para plano de saúde empresarial, é necessário verificar as condições de permanência. Em determinadas situações, o art. 31 da Lei 9.656/1998 pode ser aplicável. Confirme os requisitos e prazos com a operadora e fontes oficiais.</p>`;
 
       el.innerHTML = statusPara + buracoPara + saudePara;
     }
@@ -1262,7 +1273,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
         data: {
           labels: [
             'Cortar R$ 1.000/mês no gasto',
-            'Antecipar INSS titular em 5 anos',
+            'Antecipar INSS principal em 5 anos',
             'Aumentar aporte em R$ 50 mil/ano',
             'Reduzir aporte em R$ 50 mil/ano',
             'Adiar aposentadoria em +2 anos'
@@ -1345,6 +1356,7 @@ Utilize os três cenários abaixo para comparar instantaneamente os resultados d
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('input[name="tipoPlanejamento"]').forEach(el => el.addEventListener('change', updateUI));
       bindPair('inIdadeTitular', 'slIdadeTitular');
       bindPair('inIdadeEsposa', 'slIdadeEsposa');
       bindPair('inIdadeAlvo', 'slIdadeAlvo');
